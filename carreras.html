@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCloud - Mis Carreras</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .voice-search-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+        }
+
+        .voice-search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(239,68,68,0.4);
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .page-title {
+            margin-bottom: 15px;
+        }
+
+        .page-title h2 {
+            font-size: 32px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .page-title p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        /* Search Bar */
+        .search-section {
+            margin: 30px 0;
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-bar {
+            flex: 1;
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .search-bar button {
+            background: linear-gradient(135deg, #3b82f6, #1e3a8a);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .search-bar button:hover {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+        }
+
+        /* Carreras Grid */
+        .carreras-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .carrera-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .carrera-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.15);
+        }
+
+        /* Colores por Facultad */
+        .carrera-card.ingenieria {
+            border-color: #3b82f6;
+        }
+
+        .carrera-card.ingenieria .card-header {
+            background: linear-gradient(135deg, #3b82f6, #1e3a8a);
+        }
+
+        .carrera-card.ciencias-sociales {
+            border-color: #10b981;
+        }
+
+        .carrera-card.ciencias-sociales .card-header {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        .carrera-card.salud {
+            border-color: #ef4444;
+        }
+
+        .carrera-card.salud .card-header {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .carrera-card.artes {
+            border-color: #8b5cf6;
+        }
+
+        .carrera-card.artes .card-header {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        }
+
+        .carrera-card.economia {
+            border-color: #f59e0b;
+        }
+
+        .carrera-card.economia .card-header {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+
+        .card-header {
+            padding: 25px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .card-icon {
+            font-size: 40px;
+            background: rgba(255,255,255,0.2);
+            width: 70px;
+            height: 70px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .card-title h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .card-title p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .materiales-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #f1f5f9;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 20px;
+        }
+
+        .asignaturas-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .asignatura-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .asignatura-item:hover {
+            background: #e2e8f0;
+            transform: translateX(5px);
+        }
+
+        .asignatura-name {
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        .asignatura-count {
+            background: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #3b82f6;
+        }
+
+        .view-all-btn {
+            margin-top: 15px;
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            color: #64748b;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .view-all-btn:hover {
+            background: #f1f5f9;
+            border-color: #cbd5e1;
+        }
+
+        /* Modal Voice Search */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            animation: modalPop 0.3s ease;
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .voice-icon-large {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .modal-content h3 {
+            font-size: 24px;
+            color: #1e293b;
+            margin-bottom: 10px;
+        }
+
+        .modal-content p {
+            color: #64748b;
+            margin-bottom: 25px;
+        }
+
+        .close-modal-btn {
+            padding: 12px 30px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .close-modal-btn:hover {
+            background: #dc2626;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+
+            .carreras-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .page-title h2 {
+                font-size: 24px;
+            }
+
+            .search-section {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="goBack()">← Volver</button>
+            <h1>📚 Mis Carreras</h1>
+        </div>
+        <button class="voice-search-btn" onclick="openVoiceSearch()">
+            🎤 Búsqueda por Voz
+        </button>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-title">
+            <h2>Explora tus Programas Académicos</h2>
+            <p>Selecciona una carrera para ver sus asignaturas y recursos disponibles</p>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <div class="search-bar">
+                <input type="text" placeholder="Buscar carrera o asignatura..." id="searchInput">
+                <button onclick="search()">🔍 Buscar</button>
+            </div>
+        </div>
+
+        <!-- Carreras Grid -->
+        <div class="carreras-grid">
+            <!-- Ingeniería de Software -->
+            <div class="carrera-card ingenieria" onclick="openCarrera('Ingeniería de Software')">
+                <div class="card-header">
+                    <div class="card-icon">💻</div>
+                    <div class="card-title">
+                        <h3>Ingeniería de Software</h3>
+                        <p>Facultad de Ingeniería</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="materiales-badge">
+                        📄 <strong>234</strong> materiales disponibles
+                    </div>
+                    <div class="asignaturas-list">
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Programación I')">
+                            <span class="asignatura-name">Programación I</span>
+                            <span class="asignatura-count">45</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Base de Datos')">
+                            <span class="asignatura-name">Base de Datos</span>
+                            <span class="asignatura-count">38</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Algoritmos')">
+                            <span class="asignatura-name">Algoritmos</span>
+                            <span class="asignatura-count">52</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Desarrollo Web')">
+                            <span class="asignatura-name">Desarrollo Web</span>
+                            <span class="asignatura-count">41</span>
+                        </div>
+                    </div>
+                    <button class="view-all-btn" onclick="event.stopPropagation(); viewAllSubjects('Ingeniería de Software')">
+                        Ver todas las asignaturas →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Psicología -->
+            <div class="carrera-card ciencias-sociales" onclick="openCarrera('Psicología')">
+                <div class="card-header">
+                    <div class="card-icon">🧠</div>
+                    <div class="card-title">
+                        <h3>Psicología</h3>
+                        <p>Facultad de Ciencias Sociales</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="materiales-badge">
+                        📄 <strong>189</strong> materiales disponibles
+                    </div>
+                    <div class="asignaturas-list">
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Psicología General')">
+                            <span class="asignatura-name">Psicología General</span>
+                            <span class="asignatura-count">32</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Neuropsicología')">
+                            <span class="asignatura-name">Neuropsicología</span>
+                            <span class="asignatura-count">28</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Psicología Social')">
+                            <span class="asignatura-name">Psicología Social</span>
+                            <span class="asignatura-count">35</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Terapia Cognitiva')">
+                            <span class="asignatura-name">Terapia Cognitiva</span>
+                            <span class="asignatura-count">26</span>
+                        </div>
+                    </div>
+                    <button class="view-all-btn" onclick="event.stopPropagation(); viewAllSubjects('Psicología')">
+                        Ver todas las asignaturas →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Medicina -->
+            <div class="carrera-card salud" onclick="openCarrera('Medicina')">
+                <div class="card-header">
+                    <div class="card-icon">⚕️</div>
+                    <div class="card-title">
+                        <h3>Medicina</h3>
+                        <p>Facultad de Ciencias de la Salud</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="materiales-badge">
+                        📄 <strong>312</strong> materiales disponibles
+                    </div>
+                    <div class="asignaturas-list">
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Anatomía')">
+                            <span class="asignatura-name">Anatomía</span>
+                            <span class="asignatura-count">68</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Fisiología')">
+                            <span class="asignatura-name">Fisiología</span>
+                            <span class="asignatura-count">54</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Farmacología')">
+                            <span class="asignatura-name">Farmacología</span>
+                            <span class="asignatura-count">47</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Patología')">
+                            <span class="asignatura-name">Patología</span>
+                            <span class="asignatura-count">51</span>
+                        </div>
+                    </div>
+                    <button class="view-all-btn" onclick="event.stopPropagation(); viewAllSubjects('Medicina')">
+                        Ver todas las asignaturas →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Diseño Gráfico -->
+            <div class="carrera-card artes" onclick="openCarrera('Diseño Gráfico')">
+                <div class="card-header">
+                    <div class="card-icon">🎨</div>
+                    <div class="card-title">
+                        <h3>Diseño Gráfico</h3>
+                        <p>Facultad de Artes y Diseño</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="materiales-badge">
+                        📄 <strong>156</strong> materiales disponibles
+                    </div>
+                    <div class="asignaturas-list">
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Ilustración Digital')">
+                            <span class="asignatura-name">Ilustración Digital</span>
+                            <span class="asignatura-count">29</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Tipografía')">
+                            <span class="asignatura-name">Tipografía</span>
+                            <span class="asignatura-count">24</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Branding')">
+                            <span class="asignatura-name">Branding</span>
+                            <span class="asignatura-count">31</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('UI/UX Design')">
+                            <span class="asignatura-name">UI/UX Design</span>
+                            <span class="asignatura-count">27</span>
+                        </div>
+                    </div>
+                    <button class="view-all-btn" onclick="event.stopPropagation(); viewAllSubjects('Diseño Gráfico')">
+                        Ver todas las asignaturas →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Administración de Empresas -->
+            <div class="carrera-card economia" onclick="openCarrera('Administración de Empresas')">
+                <div class="card-header">
+                    <div class="card-icon">💼</div>
+                    <div class="card-title">
+                        <h3>Administración de Empresas</h3>
+                        <p>Facultad de Economía y Negocios</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="materiales-badge">
+                        📄 <strong>198</strong> materiales disponibles
+                    </div>
+                    <div class="asignaturas-list">
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Contabilidad')">
+                            <span class="asignatura-name">Contabilidad</span>
+                            <span class="asignatura-count">42</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Marketing')">
+                            <span class="asignatura-name">Marketing</span>
+                            <span class="asignatura-count">36</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Finanzas')">
+                            <span class="asignatura-name">Finanzas</span>
+                            <span class="asignatura-count">39</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Gestión de Proyectos')">
+                            <span class="asignatura-name">Gestión de Proyectos</span>
+                            <span class="asignatura-count">33</span>
+                        </div>
+                    </div>
+                    <button class="view-all-btn" onclick="event.stopPropagation(); viewAllSubjects('Administración de Empresas')">
+                        Ver todas las asignaturas →
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ingeniería Civil -->
+            <div class="carrera-card ingenieria" onclick="openCarrera('Ingeniería Civil')">
+                <div class="card-header">
+                    <div class="card-icon">🏗️</div>
+                    <div class="card-title">
+                        <h3>Ingeniería Civil</h3>
+                        <p>Facultad de Ingeniería</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="materiales-badge">
+                        📄 <strong>267</strong> materiales disponibles
+                    </div>
+                    <div class="asignaturas-list">
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Resistencia de Materiales')">
+                            <span class="asignatura-name">Resistencia de Materiales</span>
+                            <span class="asignatura-count">48</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Hidráulica')">
+                            <span class="asignatura-name">Hidráulica</span>
+                            <span class="asignatura-count">41</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Topografía')">
+                            <span class="asignatura-name">Topografía</span>
+                            <span class="asignatura-count">37</span>
+                        </div>
+                        <div class="asignatura-item" onclick="event.stopPropagation(); openAsignatura('Construcción')">
+                            <span class="asignatura-name">Construcción</span>
+                            <span class="asignatura-count">44</span>
+                        </div>
+                    </div>
+                    <button class="view-all-btn" onclick="event.stopPropagation(); viewAllSubjects('Ingeniería Civil')">
+                        Ver todas las asignaturas →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Search Modal -->
+    <div class="modal" id="voiceModal">
+        <div class="modal-content">
+            <div class="voice-icon-large">🎤</div>
+            <h3>Escuchando...</h3>
+            <p>Di el nombre de la carrera que deseas abrir<br>
+            Ejemplo: "Abrir Ingeniería de Software"</p>
+            <button class="close-modal-btn" onclick="closeVoiceSearch()">Cancelar</button>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            alert('Volver al Dashboard');
+            // window.location.href = 'index.html';
+        }
+
+        function openCarrera(carrera) {
+            alert(`Abriendo detalles de: ${carrera}\n\nAquí se mostraría la vista completa con todas las asignaturas y recursos.`);
+        }
+
+        function openAsignatura(asignatura) {
+            alert(`Abriendo recursos de: ${asignatura}\n\nAquí se mostrarían todos los materiales de esta asignatura.`);
+        }
+
+        function viewAllSubjects(carrera) {
+            alert(`Ver todas las asignaturas de ${carrera}`);
+        }
+
+        function search() {
+            const query = document.getElementById('searchInput').value;
+            if (query) {
+                alert(`Buscando: "${query}"`);
+            }
+        }
+
+        function openVoiceSearch() {
+            document.getElementById('voiceModal').classList.add('active');
+            
+            // Simular reconocimiento de voz
+            setTimeout(() => {
+                const comando = prompt('🎤 Simula tu comando de voz:\nEjemplo: "Ingeniería de Software", "Medicina", "Psicología"');
+                closeVoiceSearch();
+                
+                if (comando) {
+                    const comandoLower = comando.toLowerCase();
+                    
+                    if (comandoLower.includes('software') || comandoLower.includes('ingeniería de software')) {
+                        openCarrera('Ingeniería de Software');
+                    } else if (comandoLower.includes('psicología')) {
+                        openCarrera('Psicología');
+                    } else if (comandoLower.includes('medicina')) {
+                        openCarrera('Medicina');
+                    } else if (comandoLower.includes('diseño')) {
+                        openCarrera('Diseño Gráfico');
+                    } else if (comandoLower.includes('administración')) {
+                        openCarrera('Administración de Empresas');
+                    } else if (comandoLower.includes('civil')) {
+                        openCarrera('Ingeniería Civil');
+                    } else {
+                        alert('No se encontró la carrera. Intenta con: "Ingeniería de Software", "Medicina", "Psicología", etc.');
+                    }
+                }
+            }, 1500);
+        }
+
+        function closeVoiceSearch() {
+            document.getElementById('voiceModal').classList.remove('active');
+        }
+
+        // Búsqueda al presionar Enter
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                search();
+            }
+        });
+    </script>
+</body>
+</html>

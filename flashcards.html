@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduCloud - IA Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .back-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .back-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .mode-toggle {
+            background: white;
+            color: #1e3a8a;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .mode-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255,255,255,0.3);
+        }
+
+        .exam-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .exam-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239,68,68,0.4);
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 85px);
+        }
+
+        /* Left Panel - Material */
+        .left-panel {
+            width: 45%;
+            background: white;
+            padding: 30px;
+            overflow-y: auto;
+            border-right: 2px solid #e2e8f0;
+        }
+
+        .material-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .material-header h2 {
+            font-size: 22px;
+            color: #1e293b;
+        }
+
+        .generate-btn {
+            background: linear-gradient(135deg, #3b82f6, #1e3a8a);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(59,130,246,0.4);
+        }
+
+        .material-content {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: 15px;
+            line-height: 1.8;
+            color: #334155;
+            font-size: 15px;
+        }
+
+        .material-content h3 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .material-content p {
+            margin-bottom: 15px;
+        }
+
+        /* Right Panel - Flashcards */
+        .right-panel {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #1e3a8a;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        /* Flashcard Display */
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            min-height: 300px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backface-visibility: hidden;
+        }
+
+        .card-back {
+            transform: rotateY(180deg);
+        }
+
+        .card-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 20px;
+        }
+
+        .card-content {
+            font-size: 20px;
+            color: #1e293b;
+            text-align: center;
+            line-height: 1.6;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .edit-btn {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Study Controls */
+        .study-controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .study-btn {
+            padding: 15px 30px;
+            border-radius: 12px;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .know-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .dont-know-btn {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .study-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        /* Flashcards List */
+        .flashcards-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .flashcard-item {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .flashcard-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+
+        .flashcard-text {
+            flex: 1;
+        }
+
+        .flashcard-question {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 5px;
+        }
+
+        .flashcard-answer {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .voice-btn {
+            background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .voice-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-counter {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+                height: auto;
+            }
+
+            .left-panel {
+                width: 100%;
+                border-right: none;
+                border-bottom: 2px solid #e2e8f0;
+            }
+
+            .stats-bar {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <button class="back-btn" onclick="goBack()">← Volver</button>
+            <h1>🤖 IA Flashcards - Biología Celular</h1>
+        </div>
+        <div class="header-actions">
+            <button class="mode-toggle" onclick="toggleMode()">
+                <span id="modeText">📝 Modo Edición</span>
+            </button>
+            <button class="voice-btn" onclick="activateVoiceMode()">🎤 Modo Voz</button>
+            <button class="exam-btn" onclick="generateExam()">🎯 Generar Examen</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Left Panel - Material Source -->
+        <div class="left-panel">
+            <div class="material-header">
+                <h2>📄 Material Fuente</h2>
+                <button class="generate-btn" onclick="generateFlashcards()">
+                    <span>🤖</span>
+                    <span>Generar Flashcards</span>
+                </button>
+            </div>
+<div class="material-content">
+    <h3>La Inteligencia Artificial</h3>
+    <p>La inteligencia artificial (IA) es una rama de la ingeniería de sistemas que busca desarrollar programas y máquinas capaces de realizar tareas que, normalmente, requieren de la inteligencia humana, como el razonamiento, el aprendizaje, la percepción y la toma de decisiones.</p>
+    
+    <h3>Características Principales</h3>
+    <p>Entre las principales características de la inteligencia artificial se destacan su capacidad para aprender de los datos mediante algoritmos de aprendizaje automático, reconocer patrones en grandes volúmenes de información, procesar lenguaje natural y optimizar procesos complejos en diversos entornos digitales.</p>
+    
+    <h3>Diferencias con la Programación Tradicional</h3>
+    <p>A diferencia de los sistemas de programación tradicionales, donde el comportamiento se define explícitamente mediante reglas fijas, la inteligencia artificial aprende de la experiencia. Esto le permite adaptarse a nuevas situaciones, mejorar su rendimiento y tomar decisiones más precisas con el tiempo.</p>
+</div>
+</div>
+<!-- Right Panel - Flashcards -->
+<div class="right-panel">
+    <div class="stats-bar">
+        <div class="stat-card">
+            <div class="stat-value" id="totalCards">6</div>
+            <div class="stat-label">Total Tarjetas</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="accuracy">85%</div>
+            <div class="stat-label">Aciertos</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="mastered">4</div>
+            <div class="stat-label">Dominadas</div>
+        </div>
+    </div>
+
+    <!-- Study Mode View -->
+    <div id="studyView" style="display: none;">
+        <div class="card-counter" id="cardCounter">Tarjeta 1 de 6</div>
+        <div class="flashcard-container">
+            <div class="flashcard" id="flashcard" onclick="flipCard()">
+                <div class="card-front">
+                    <div class="card-label">PREGUNTA</div>
+                    <div class="card-content" id="questionText">¿Qué es la inteligencia artificial?</div>
+                </div>
+                <div class="card-back">
+                    <div class="card-label">RESPUESTA</div>
+                    <div class="card-content" id="answerText">Es una rama de la ingeniería de sistemas que busca crear máquinas capaces de realizar tareas que requieren inteligencia humana.</div>
+                </div>
+            </div>
+        </div>
+        <div class="study-controls">
+            <button class="study-btn dont-know-btn" onclick="markDontKnow()">
+                ❌ No lo sé
+            </button>
+            <button class="study-btn know-btn" onclick="markKnow()">
+                💡 Siguiente
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Mode View -->
+    <div id="editView">
+        <div class="flashcards-list" id="flashcardsList">
+            <div class="flashcard-item">
+                <div class="flashcard-text">
+                    <div class="flashcard-question">¿Qué es la inteligencia artificial?</div>
+                    <div class="flashcard-answer">Es una rama de la ingeniería de sistemas que busca crear máquinas capaces de realizar tareas que requieren inteligencia humana.</div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn edit-btn" onclick="editCard(1)">✏️ Editar</button>
+                    <button class="action-btn delete-btn" onclick="deleteCard(1)">🗑️ Eliminar</button>
+                </div>
+            </div>
+
+            <div class="flashcard-item">
+                <div class="flashcard-text">
+                    <div class="flashcard-question">¿Qué es el aprendizaje automático?</div>
+                    <div class="flashcard-answer">Es una subárea de la inteligencia artificial que permite a las máquinas aprender de los datos sin ser programadas explícitamente.</div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn edit-btn" onclick="editCard(2)">✏️ Editar</button>
+                    <button class="action-btn delete-btn" onclick="deleteCard(2)">🗑️ Eliminar</button>
+                </div>
+            </div>
+
+            <div class="flashcard-item">
+                <div class="flashcard-text">
+                    <div class="flashcard-question">¿Qué es el procesamiento de lenguaje natural (PLN)?</div>
+                    <div class="flashcard-answer">Es una rama de la IA que permite a las computadoras comprender, interpretar y generar lenguaje humano.</div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn edit-btn" onclick="editCard(3)">✏️ Editar</button>
+                    <button class="action-btn delete-btn" onclick="deleteCard(3)">🗑️ Eliminar</button>
+                </div>
+            </div>
+
+            <div class="flashcard-item">
+                <div class="flashcard-text">
+                    <div class="flashcard-question">¿Qué es una red neuronal artificial?</div>
+                    <div class="flashcard-answer">Es un modelo computacional inspirado en el cerebro humano que procesa información a través de capas de neuronas artificiales.</div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn edit-btn" onclick="editCard(4)">✏️ Editar</button>
+                    <button class="action-btn delete-btn" onclick="deleteCard(4)">🗑️ Eliminar</button>
+                </div>
+            </div>
+
+            <div class="flashcard-item">
+                <div class="flashcard-text">
+                    <div class="flashcard-question">¿Qué diferencia hay entre IA débil y IA fuerte?</div>
+                    <div class="flashcard-answer">La IA débil realiza tareas específicas, mientras que la IA fuerte busca igualar o superar la inteligencia humana general.</div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn edit-btn" onclick="editCard(5)">✏️ Editar</button>
+                    <button class="action-btn delete-btn" onclick="deleteCard(5)">🗑️ Eliminar</button>
+                </div>
+            </div>
+
+            <div class="flashcard-item">
+                <div class="flashcard-text">
+                    <div class="flashcard-question">¿Qué aplicaciones tiene la inteligencia artificial?</div>
+                    <div class="flashcard-answer">Se aplica en sistemas de recomendación, vehículos autónomos, chatbots, análisis de datos, reconocimiento facial, entre otros.</div>
+                </div>
+                <div class="card-actions">
+                    <button class="action-btn edit-btn" onclick="editCard(6)">✏️ Editar</button>
+                    <button class="action-btn delete-btn" onclick="deleteCard(6)">🗑️ Eliminar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+    let isStudyMode = false;
+    let currentCard = 0;
+    let correctAnswers = 0;
+    const totalCards = 6;
+
+    const flashcards = [
+        {q: "¿Qué es la inteligencia artificial?", a: "Es una rama de la ingeniería de sistemas que busca crear máquinas capaces de realizar tareas que requieren inteligencia humana."},
+        {q: "¿Qué es el aprendizaje automático?", a: "Es una subárea de la inteligencia artificial que permite a las máquinas aprender de los datos sin ser programadas explícitamente."},
+        {q: "¿Qué es el procesamiento de lenguaje natural (PLN)?", a: "Es una rama de la IA que permite a las computadoras comprender, interpretar y generar lenguaje humano."},
+        {q: "¿Qué es una red neuronal artificial?", a: "Es un modelo computacional inspirado en el cerebro humano que procesa información a través de capas de neuronas artificiales."},
+        {q: "¿Qué diferencia hay entre IA débil y IA fuerte?", a: "La IA débil realiza tareas específicas, mientras que la IA fuerte busca igualar o superar la inteligencia humana general."},
+        {q: "¿Qué aplicaciones tiene la inteligencia artificial?", a: "Se aplica en sistemas de recomendación, vehículos autónomos, chatbots, análisis de datos, reconocimiento facial, entre otros."}
+    ];
+
+    function goBack() {
+        alert('Volver al Dashboard');
+    }
+
+    function toggleMode() {
+        isStudyMode = !isStudyMode;
+        document.getElementById('studyView').style.display = isStudyMode ? 'block' : 'none';
+        document.getElementById('editView').style.display = isStudyMode ? 'none' : 'block';
+        document.getElementById('modeText').textContent = isStudyMode ? '🎯 Modo Estudio' : '📝 Modo Edición';
+        
+        if (isStudyMode) {
+            currentCard = 0;
+            loadCard();
+        }
+    }
+
+    function loadCard() {
+        if (currentCard < totalCards) {
+            document.getElementById('questionText').textContent = flashcards[currentCard].q;
+            document.getElementById('answerText').textContent = flashcards[currentCard].a;
+            document.getElementById('cardCounter').textContent = `Tarjeta ${currentCard + 1} de ${totalCards}`;
+            document.getElementById('flashcard').classList.remove('flipped');
+        } else {
+            const accuracy = Math.round((correctAnswers / totalCards) * 100);
+            alert(`¡Sesión completada!\n\nAciertos: ${correctAnswers}/${totalCards}\nPrecisión: ${accuracy}%`);
+            toggleMode();
+        }
+    }
+
+    function flipCard() {
+        document.getElementById('flashcard').classList.toggle('flipped');
+    }
+
+    function markKnow() {
+        correctAnswers++;
+        currentCard++;
+        loadCard();
+        updateStats();
+    }
+
+    function markDontKnow() {
+        currentCard++;
+        loadCard();
+        updateStats();
+    }
+
+    function updateStats() {
+        const accuracy = Math.round((correctAnswers / Math.max(currentCard, 1)) * 100);
+        document.getElementById('accuracy').textContent = accuracy + '%';
+        document.getElementById('mastered').textContent = correctAnswers;
+    }
+
+    function generateFlashcards() {
+        alert('🤖 IA generando flashcards del material...\n\n✅ Se han generado 6 nuevas flashcards');
+    }
+
+    function editCard(id) {
+        alert(`Editar tarjeta #${id}`);
+    }
+
+    function deleteCard(id) {
+        if (confirm(`¿Eliminar tarjeta #${id}?`)) {
+            alert(`Tarjeta #${id} eliminada`);
+        }
+    }
+
+    function activateVoiceMode() {
+        alert('🎤 Modo Voz Activado\n\nLa pregunta será leída en voz alta.\nResponde verbalmente y el sistema evaluará tu respuesta.');
+    }
+
+    function generateExam() {
+        alert('🎯 Generar Examen Simulado\n\nSe creará un examen con estas 6 preguntas más preguntas adicionales relacionadas.');
+    }
+</script>
+</body>
+</html>
